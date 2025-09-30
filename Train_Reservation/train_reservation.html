@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Railway - Train Reservation System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            --secondary-gradient: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #10b981 100%);
+            --dark-gradient: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-light: 0 8px 32px rgba(99, 102, 241, 0.3);
+            --shadow-dark: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --success: #10b981;
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-dark);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 520px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 40px 30px 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .form-section {
+            padding: 35px 30px 30px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9em;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.8);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .btn-book {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 18px 24px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .btn-book::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-book:hover::before {
+            left: 100%;
+        }
+
+        .btn-book:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-light);
+        }
+
+        .btn-book:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 35px 30px 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .ticket {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ticket::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--success);
+            background: linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #8b5cf6 100%);
+        }
+
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed rgba(148, 163, 184, 0.3);
+            position: relative;
+        }
+
+        .ticket-header h2 {
+            color: var(--success);
+            font-size: 1.6em;
+            margin-bottom: 8px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .ticket-header p {
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.85em;
+        }
+
+        .ticket-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .detail-item {
+            background: rgba(248, 250, 252, 0.8);
+            padding: 16px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .detail-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-label {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1em;
+            line-height: 1.3;
+        }
+
+        .fare-section {
+            text-align: center;
+            padding: 20px 24px;
+            background: var(--secondary-gradient);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fare-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .fare-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .fare-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .fare-amount {
+            font-size: 2.2em;
+            font-weight: 900;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .farewell {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: normal;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed rgba(148, 163, 184, 0.3);
+            font-weight: 500;
+        }
+
+        .btn-reset {
+            width: 100%;
+            background: var(--dark-gradient);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            font-size: 1em;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 15px;
+            border: 3px solid rgba(99, 102, 241, 0.1);
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .success-icon {
+            animation: successPulse 0.6s ease-out;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+                max-width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .ticket-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 30px 20px 25px;
+            }
+            
+            .form-section {
+                padding: 25px 20px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .fare-amount {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>🚂 Indian Railways</h1>
+                <p>Smart Train Reservation System</p>
+            </div>
+        </div>
+
+        <div class="form-section" id="bookingForm">
+            <form id="trainForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="trainNo">Train Number</label>
+                        <input type="number" id="trainNo" name="trainNo" required min="1" placeholder="12345">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" required min="1" max="120" placeholder="25">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="passengerName">Passenger Name</label>
+                        <input type="text" id="passengerName" name="passengerName" required placeholder="John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="M">Male (M)</option>
+                            <option value="F">Female (F)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="coachType">Coach Type</label>
+                        <select id="coachType" name="coachType" required>
+                            <option value="">Select Coach Type</option>
+                            <option value="AC">Air Conditioned (AC)</option>
+                            <option value="SL">Sleeper (SL)</option>
+                            <option value="UR">Unreserved (UR)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="source">From Station</label>
+                        <input type="text" id="source" name="source" required placeholder="Mumbai">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination">To Station</label>
+                        <input type="text" id="destination" name="destination" required placeholder="Delhi">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-book">🎫 Book My Ticket</button>
+            </form>
+            
+            <div class="divider" style="margin: 30px 0; text-align: center; position: relative;">
+                <div style="height: 1px; background: rgba(148, 163, 184, 0.3);"></div>
+                <span style="background: rgba(255, 255, 255, 0.9); padding: 0 20px; color: var(--text-secondary); font-weight: 600; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);">OR</span>
+            </div>
+            
+            <div class="pnr-search">
+                <h3 style="margin-bottom: 15px; color: var(--text-primary); font-size: 1.1em;">Check Existing Booking</h3>
+                <div style="display: flex; gap: 12px;">
+                    <input 
+                        type="text" 
+                        id="pnrInput" 
+                        placeholder="Enter PNR Number" 
+                        style="flex: 1; padding: 14px 18px; border: 2px solid rgba(148, 163, 184, 0.3); border-radius: 10px; font-weight: 500; background: rgba(255, 255, 255, 0.8);"
+                        maxlength="10"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="searchPNR()" 
+                        style="padding: 14px 20px; background: var(--dark-gradient); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: var(--transition);"
+                    >
+                        🔍 Search
+                    </button>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Booking your ticket...</p>
+            </div>
+
+            <div class="loading" id="pnrLoading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Searching for your booking...</p>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="ticket" id="ticketDetails">
+                <div class="ticket-header">
+                    <h2><span class="success-icon">✅</span> Ticket Confirmed</h2>
+                    <p>Your booking has been confirmed successfully</p>
+                </div>
+
+                <div class="ticket-details" id="ticketInfo">
+                    <!-- Ticket details will be populated here -->
+                </div>
+
+                <div class="fare-section">
+                    <div class="fare-content">
+                        <div class="fare-label">Total Fare</div>
+                        <div class="fare-amount" id="fareAmount">₹0</div>
+                    </div>
+                </div>
+
+                <div class="farewell">
+                    <p>🙏 Indian Railway wishes you a Happy and Safe journey!</p>
+                </div>
+
+                <button type="button" class="btn-reset" onclick="resetForm()">📝 Book Another Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        class TrainReservationAPI {
+            static async bookTicket(bookingData) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/book-ticket`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(bookingData)
+                    });
+
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    return {
+                        success: false,
+                        error: 'Failed to connect to server. Please try again.'
+                    };
+                }
+            }
+
+            static async getBooking(pnr) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/get-booking/${pnr}`);
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    return {
+                        success: false,
+                        error: 'Failed to connect to server. Please try again.'
+                    };
+                }
+            }
+
+            static async getTrains() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/trains`);
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    return {
+                        success: false,
+                        error: 'Failed to connect to server. Please try again.'
+                    };
+                }
+            }
+
+            static async cancelBooking(pnr) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/cancel-booking/${pnr}`, {
+                        method: 'POST'
+                    });
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('API Error:', error);
+                    return {
+                        success: false,
+                        error: 'Failed to connect to server. Please try again.'
+                    };
+                }
+            }
+        }
+
+        document.getElementById('trainForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading animation
+            document.getElementById('trainForm').style.display = 'none';
+            document.getElementById('loading').classList.add('show');
+            
+            try {
+                // Get form data
+                const formData = new FormData(this);
+                const bookingData = {
+                    trainNo: parseInt(formData.get('trainNo')),
+                    passengerName: formData.get('passengerName').trim(),
+                    age: parseInt(formData.get('age')),
+                    gender: formData.get('gender'),
+                    source: formData.get('source').trim(),
+                    destination: formData.get('destination').trim(),
+                    coachType: formData.get('coachType')
+                };
+
+                // Book ticket via API
+                const result = await TrainReservationAPI.bookTicket(bookingData);
+                
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+                
+                if (result.success) {
+                    displayTicket(result);
+                } else {
+                    showError(result.error || 'Booking failed. Please try again.');
+                }
+                
+            } catch (error) {
+                console.error('Booking error:', error);
+                document.getElementById('loading').classList.remove('show');
+                showError('An unexpected error occurred. Please try again.');
+            }
+        });
+
+        function displayTicket(details) {
+            const ticketInfo = document.getElementById('ticketInfo');
+            const fareAmount = document.getElementById('fareAmount');
+            
+            // Format booking date if available
+            const bookingDate = details.booking_date ? 
+                new Date(details.booking_date).toLocaleDateString('en-IN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) : 'Just now';
+            
+            ticketInfo.innerHTML = `
+                <div class="detail-item">
+                    <div class="detail-label">PNR Number</div>
+                    <div class="detail-value">${details.pnr}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Train Number</div>
+                    <div class="detail-value">${details.train_no}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Passenger Name</div>
+                    <div class="detail-value">${details.passenger_name}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Age/Gender</div>
+                    <div class="detail-value">${details.age}/${details.gender}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">From</div>
+                    <div class="detail-value">${details.source}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">To</div>
+                    <div class="detail-value">${details.destination}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Coach Type</div>
+                    <div class="detail-value">${details.coach_type}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Coach Number</div>
+                    <div class="detail-value">${details.coach_number}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Berth Number</div>
+                    <div class="detail-value">${details.berth_number}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Booking Date</div>
+                    <div class="detail-value">${bookingDate}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value" style="color: #10b981; font-weight: 800;">${details.status}</div>
+                </div>
+            `;
+            
+            fareAmount.textContent = `₹${details.fare}`;
+            
+            // Hide form and show result
+            document.getElementById('bookingForm').style.display = 'none';
+            document.getElementById('resultSection').classList.add('show');
+        }
+
+        function showError(message) {
+            // Create error notification
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-notification';
+            errorDiv.innerHTML = `
+                <div style="
+                    background: linear-gradient(135deg, #ef4444, #dc2626);
+                    color: white;
+                    padding: 16px 20px;
+                    border-radius: 12px;
+                    margin: 20px 0;
+                    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+                    animation: slideDown 0.3s ease-out;
+                ">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.2em;">⚠️</span>
+                        <div>
+                            <div style="font-weight: 700; margin-bottom: 4px;">Booking Failed</div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">${message}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Insert error before form
+            const formSection = document.getElementById('bookingForm');
+            formSection.insertBefore(errorDiv, formSection.firstChild);
+            
+            // Show form again
+            document.getElementById('trainForm').style.display = 'block';
+            
+            // Remove error after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+        function resetForm() {
+            // Add fade out animation
+            document.getElementById('resultSection').style.opacity = '0';
+            document.getElementById('resultSection').style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                // Reset form
+                document.getElementById('trainForm').reset();
+                document.getElementById('trainForm').style.display = 'block';
+                
+                // Hide result and show form
+                document.getElementById('resultSection').classList.remove('show');
+                document.getElementById('bookingForm').style.display = 'block';
+                
+                // Reset result section styles
+                document.getElementById('resultSection').style.opacity = '';
+                document.getElementById('resultSection').style.transform = '';
+            }, 300);
+        }
+
+        async function searchPNR() {
+            const pnrInput = document.getElementById('pnrInput');
+            const pnr = pnrInput.value.trim();
+            
+            if (!pnr) {
+                showError('Please enter a valid PNR number.');
+                return;
+            }
+            
+            if (pnr.length !== 10) {
+                showError('PNR number must be exactly 10 digits.');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('pnrLoading').style.display = 'block';
+            
+            try {
+                const result = await TrainReservationAPI.getBooking(pnr);
+                
+                // Hide loading
+                document.getElementById('pnrLoading').style.display = 'none';
+                
+                if (result.success) {
+                    displayTicket(result.booking);
+                } else {
+                    showError(result.error || 'PNR not found. Please check and try again.');
+                }
+            } catch (error) {
+                console.error('PNR search error:', error);
+                document.getElementById('pnrLoading').style.display = 'none';
+                showError('Failed to search PNR. Please try again.');
+            }
+        }
+
+        // Add Enter key support for PNR search
+        document.addEventListener('DOMContentLoaded', function() {
+            const pnrInput = document.getElementById('pnrInput');
+            pnrInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchPNR();
+                }
+            });
+            
+            // Only allow numbers in PNR input
+            pnrInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        });
+
+        // Enhanced animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+            // Add advanced focus effects to inputs
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'translateY(-2px)';
+                    this.parentElement.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'translateY(0)';
+                });
+
+                // Add typing animation effect
+                input.addEventListener('input', function() {
+                    this.style.transform = 'scale(1.002)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 100);
+                });
+            });
+
+            // Add floating animation to container
+            const container = document.querySelector('.container');
+            let floatDirection = 1;
+            
+            setInterval(() => {
+                container.style.transform = `translateY(${Math.sin(Date.now() * 0.001) * 3}px)`;
+            }, 50);
+
+            // Add particle effect on form submission
+            const bookButton = document.querySelector('.btn-book');
+            bookButton.addEventListener('click', function(e) {
+                createParticles(e.target);
+            });
+        });
+
+        // Particle effect function
+        function createParticles(element) {
+            const particles = 6;
+            for (let i = 0; i < particles; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.width = '6px';
+                particle.style.height = '6px';
+                particle.style.backgroundColor = '#ffffff';
+                particle.style.borderRadius = '50%';
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '1000';
+                
+                const rect = element.getBoundingClientRect();
+                particle.style.left = rect.left + rect.width / 2 + 'px';
+                particle.style.top = rect.top + rect.height / 2 + 'px';
+                
+                document.body.appendChild(particle);
+                
+                const angle = (i / particles) * Math.PI * 2;
+                const velocity = 100;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+                
+                particle.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(1)', 
+                        opacity: 1 
+                    },
+                    { 
+                        transform: `translate(${vx}px, ${vy}px) scale(0)`, 
+                        opacity: 0 
+                    }
+                ], {
+                    duration: 800,
+                    easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+                }).onfinish = () => {
+                    particle.remove();
+                };
+            }
+        }
+    </script>
+</body>
+</html>
